@@ -23,8 +23,16 @@ func main() {
 	}
 
 	// send pong for a ping
-	_, err = conn.Write([]byte("+PONG\r\n"))
-	if err != nil {
-		fmt.Println("Error responding to connection")
+	buf := make([]byte, 1024)
+	for {
+		_, err = conn.Read(buf)
+		if err != nil {
+			break
+		}
+		_, err = conn.Write([]byte("+PONG\r\n"))
+		if err != nil {
+			fmt.Println("Error responding to connection")
+		}
 	}
+
 }
