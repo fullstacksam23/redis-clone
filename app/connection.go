@@ -45,6 +45,8 @@ func handleConnection(conn net.Conn) {
 		case "get":
 			resp = cmd.Get(args)
 
+		case "rpush":
+			resp = cmd.Rpush(args)
 		default:
 			resp = "-ERR unknown command\r\n"
 		}

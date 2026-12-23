@@ -16,7 +16,9 @@ func Get(args []string) string {
 	defer mu.Unlock()
 
 	val, exists := keyStore[key]
-
+	if val.dataType == "list" {
+		return "-ERR wrong data type requested"
+	}
 	if !exists {
 		return "$-1\r\n"
 	}

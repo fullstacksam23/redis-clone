@@ -9,6 +9,8 @@ import (
 
 type Entry struct {
 	value     string
+	list      []string
+	dataType  string
 	expiresAt *time.Time
 }
 
@@ -25,6 +27,7 @@ func Set(args []string) (string, error) {
 	entry := Entry{
 		value:     args[1],
 		expiresAt: nil,
+		dataType:  "string",
 	}
 
 	if len(args) == 4 {
