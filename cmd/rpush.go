@@ -3,8 +3,8 @@ package cmd
 import "fmt"
 
 func Rpush(args []string) string {
-	if len(args) != 2 {
-		return "-ERR rpush requires 2 arguments\r\n"
+	if len(args) < 2 {
+		return "-ERR rpush requires at least 2 arguments\r\n"
 	}
 	mu.Lock()
 	defer mu.Unlock()
@@ -15,9 +15,9 @@ func Rpush(args []string) string {
 		if entry.dataType != "list" {
 			return "-ERR WRONGTYPE\r\n"
 		}
-		entry.list = append(entry.list, args[1])
+		entry.list = append(entry.list, args[1:]...)
 	} else {
-		list := []string{args[1]}
+		list := args[1:]
 		entry = &Entry{
 			list:     list,
 			dataType: "list",
