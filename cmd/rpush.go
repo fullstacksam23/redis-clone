@@ -10,21 +10,20 @@ func Rpush(args []string) string {
 	defer mu.Unlock()
 
 	entry, exists := keyStore[args[0]]
-	var length int
+
 	if exists {
 		if entry.dataType != "list" {
 			return "-ERR WRONGTYPE\r\n"
 		}
 		entry.list = append(entry.list, args[1])
-		length = len(entry.list)
 	} else {
 		list := []string{args[1]}
-		entry = Entry{
+		entry = &Entry{
 			list:     list,
 			dataType: "list",
 		}
 		keyStore[args[0]] = entry
-		length = len(entry.list)
 	}
-	return fmt.Sprintf(":%d\r\n", length)
+
+	return fmt.Sprintf(":%d\r\n", len(entry.list))
 }

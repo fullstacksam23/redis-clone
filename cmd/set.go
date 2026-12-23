@@ -14,7 +14,7 @@ type Entry struct {
 	expiresAt *time.Time
 }
 
-var keyStore = make(map[string]Entry)
+var keyStore = make(map[string]*Entry)
 var mu sync.Mutex
 var expKeys = make(map[string]struct{})
 
@@ -58,7 +58,7 @@ func Set(args []string) (string, error) {
 	mu.Lock()
 	defer mu.Unlock()
 
-	keyStore[args[0]] = entry
+	keyStore[args[0]] = &entry
 	if entry.expiresAt != nil {
 		expKeys[args[0]] = struct{}{}
 	} else {
