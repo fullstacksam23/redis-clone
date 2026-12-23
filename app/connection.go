@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"net"
 	"strings"
-)
 
-var keyStore = make(map[string]string)
+	"github.com/codecrafters-io/redis-starter-go/cmd"
+)
 
 func handleConnection(conn net.Conn) {
 	defer conn.Close()
@@ -25,41 +25,25 @@ func handleConnection(conn net.Conn) {
 			break
 		}
 
-		cmd := strings.ToLower(data[0])
+		command := strings.ToLower(data[0])
 		args := data[1:]
 		var resp string
 
-		switch cmd {
+		switch command {
 
 		case "ping":
 			resp = "+PONG\r\n"
 
 		case "echo":
-			if len(args) != 1 {
-				resp = "-ERR wrong number of arguments for 'echo' command\r\n"
-			} else {
-				resp = fmt.Sprintf("$%d\r\n%s\r\n", len(args[0]), args[0])
-			}
+			resp = cmd.Echo(args)
 
 		case "set":
-			if len(args) != 2 {
-				resp = "-ERR wrong number of arguments for 'set' command\r\n"
-				break
+			resp, err = cmd.Set(args)
+			if err != nil {
+				resp = fmt.Sprintf("-ERR %s\r\n", err.Error())
 			}
-			keyStore[args[0]] = args[1]
-			resp = "+OK\r\n"
-
 		case "get":
-			if len(args) != 1 {
-				resp = "-ERR wrong number of arguments for 'get' command\r\n"
-				break
-			}
-			val, exists := keyStore[args[0]]
-			if !exists {
-				resp = "$-1\r\n"
-				break
-			}
-			resp = fmt.Sprintf("$%d\r\n%s\r\n", len(val), val)
+			resp = cmd.Get(args)
 
 		default:
 			resp = "-ERR unknown command\r\n"
