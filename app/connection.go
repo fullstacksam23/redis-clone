@@ -48,7 +48,8 @@ func handleConnection(conn net.Conn) {
 			resp = cmd.LPush(args)
 		case "lrange":
 			resp = cmd.LRange(args)
-
+		case "llen":
+			resp = cmd.LLen(args)
 		default:
 			resp = "-ERR unknown command\r\n"
 		}
