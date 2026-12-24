@@ -15,7 +15,7 @@ type Entry struct {
 }
 
 var keyStore = make(map[string]*Entry)
-var mu sync.Mutex
+var mu sync.RWMutex
 var expKeys = make(map[string]struct{})
 
 func Set(args []string) (string, error) {

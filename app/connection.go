@@ -33,10 +33,8 @@ func handleConnection(conn net.Conn) {
 
 		case "ping":
 			resp = "+PONG\r\n"
-
 		case "echo":
 			resp = cmd.Echo(args)
-
 		case "set":
 			resp, err = cmd.Set(args)
 			if err != nil {
@@ -44,7 +42,6 @@ func handleConnection(conn net.Conn) {
 			}
 		case "get":
 			resp = cmd.Get(args)
-
 		case "rpush":
 			resp = cmd.Rpush(args)
 		case "lrange":

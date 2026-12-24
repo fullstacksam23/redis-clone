@@ -21,6 +21,9 @@ func LRange(args []string) string {
 		return "-ERR LRANGE requires numeric indices\r\n"
 	}
 
+	mu.RLock()
+	defer mu.RUnlock()
+
 	entry, exists := keyStore[list_key]
 	if !exists || start > end {
 		return "*0\r\n" //return empty list as response
