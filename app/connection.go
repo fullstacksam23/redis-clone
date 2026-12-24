@@ -44,6 +44,8 @@ func handleConnection(conn net.Conn) {
 			resp = cmd.Get(args)
 		case "rpush":
 			resp = cmd.Rpush(args)
+		case "lpush":
+			resp = cmd.LPush(args)
 		case "lrange":
 			resp = cmd.LRange(args)
 
