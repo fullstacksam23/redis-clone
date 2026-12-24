@@ -1,0 +1,47 @@
+package cmd
+
+import (
+	"fmt"
+	"math"
+	"strconv"
+	"strings"
+)
+
+func LRange(args []string) string {
+	if len(args) != 3 {
+		return "-ERR LRANGE accepts only 3 arguments\r\n"
+	}
+	list_key := args[0]
+	start, err := strconv.Atoi(args[1])
+	if err != nil {
+		return "-ERR LRANGE requires numeric indices\r\n"
+	}
+	end, err := strconv.Atoi(args[2])
+	if err != nil {
+		return "-ERR LRANGE requires numeric indices\r\n"
+	}
+
+	entry, exists := keyStore[list_key]
+	if !exists || start > end {
+		return "*0\r\n" //return empty list as response
+	}
+	if entry.dataType != "list" {
+		return "-ERR LRANGE operation can only be performed on 'list' type object\r\n"
+	}
+	if start >= len(entry.list) {
+		return "*0\r\n"
+	}
+	end = int(math.Min(float64(end+1), float64(len(entry.list))))
+	slice := entry.list[start:end]
+	return RespArrGenerator(slice)
+}
+
+func RespArrGenerator(arr []string) string {
+	var sb strings.Builder
+	sb.WriteString(fmt.Sprintf("*%d\r\n", len(arr)))
+	for _, elem := range arr {
+		sb.WriteString(fmt.Sprintf("$%d\r\n", len(elem)))
+		sb.WriteString(fmt.Sprintf("%s\r\n", elem))
+	}
+	return sb.String()
+}
