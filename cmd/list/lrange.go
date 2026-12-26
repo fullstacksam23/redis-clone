@@ -1,10 +1,12 @@
-package cmd
+package list
 
 import (
 	"fmt"
 	"math"
 	"strconv"
 	"strings"
+
+	"github.com/codecrafters-io/redis-starter-go/store"
 )
 
 func LRange(args []string) string {
@@ -21,18 +23,18 @@ func LRange(args []string) string {
 		return "-ERR LRANGE requires numeric indices\r\n"
 	}
 
-	mu.RLock()
-	defer mu.RUnlock()
+	store.Mu.RLock()
+	defer store.Mu.RUnlock()
 
-	entry, exists := keyStore[list_key]
+	entry, exists := store.KeyStore[list_key]
 	if !exists {
 		return "*0\r\n"
 	}
-	if entry.dataType != "list" {
+	if entry.DataType != "list" {
 		return "-ERR LRANGE operation can only be performed on 'list' type object\r\n"
 	}
 
-	listLen := len(entry.list)
+	listLen := len(entry.List)
 
 	// Convert negative indices
 	if start < 0 {
@@ -51,12 +53,12 @@ func LRange(args []string) string {
 		return "*0\r\n"
 	}
 
-	if start >= len(entry.list) {
+	if start >= len(entry.List) {
 		return "*0\r\n"
 	}
 
-	end = int(math.Min(float64(end+1), float64(len(entry.list))))
-	slice := entry.list[start:end]
+	end = int(math.Min(float64(end+1), float64(len(entry.List))))
+	slice := entry.List[start:end]
 
 	return RespArrGenerator(slice)
 }

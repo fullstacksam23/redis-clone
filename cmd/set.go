@@ -3,20 +3,10 @@ package cmd
 import (
 	"strconv"
 	"strings"
-	"sync"
 	"time"
+
+	"github.com/codecrafters-io/redis-starter-go/store"
 )
-
-type Entry struct {
-	value     string
-	list      []string
-	dataType  string
-	expiresAt *time.Time
-}
-
-var keyStore = make(map[string]*Entry)
-var mu sync.RWMutex
-var expKeys = make(map[string]struct{})
 
 func Set(args []string) (string, error) {
 	var resp string
@@ -24,10 +14,10 @@ func Set(args []string) (string, error) {
 		resp = "-ERR wrong number of arguments for 'set' command\r\n"
 		return resp, nil
 	}
-	entry := Entry{
-		value:     args[1],
-		expiresAt: nil,
-		dataType:  "string",
+	entry := store.Entry{
+		Value:     args[1],
+		ExpiresAt: nil,
+		DataType:  "string",
 	}
 
 	if len(args) == 4 {
@@ -52,17 +42,17 @@ func Set(args []string) (string, error) {
 			resp = "ERR unknown arguments \r\n"
 			return resp, nil
 		}
-		entry.expiresAt = &expTime
+		entry.ExpiresAt = &expTime
 	}
 
-	mu.Lock()
-	defer mu.Unlock()
+	store.Mu.Lock()
+	defer store.Mu.Unlock()
 
-	keyStore[args[0]] = &entry
-	if entry.expiresAt != nil {
-		expKeys[args[0]] = struct{}{}
+	store.KeyStore[args[0]] = &entry
+	if entry.ExpiresAt != nil {
+		store.ExpKeys[args[0]] = struct{}{}
 	} else {
-		delete(expKeys, args[0])
+		delete(store.ExpKeys, args[0])
 	}
 	resp = "+OK\r\n"
 

@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/codecrafters-io/redis-starter-go/cmd"
+	"github.com/codecrafters-io/redis-starter-go/cmd/list"
 )
 
 func handleConnection(conn net.Conn) {
@@ -43,13 +44,15 @@ func handleConnection(conn net.Conn) {
 		case "get":
 			resp = cmd.Get(args)
 		case "rpush":
-			resp = cmd.Rpush(args)
+			resp = list.Rpush(args)
 		case "lpush":
-			resp = cmd.LPush(args)
+			resp = list.LPush(args)
 		case "lrange":
-			resp = cmd.LRange(args)
+			resp = list.LRange(args)
 		case "llen":
-			resp = cmd.LLen(args)
+			resp = list.LLen(args)
+		case "lpop":
+			resp = list.LPop(args)
 		default:
 			resp = "-ERR unknown command\r\n"
 		}

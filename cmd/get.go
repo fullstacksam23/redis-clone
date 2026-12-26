@@ -3,6 +3,8 @@ package cmd
 import (
 	"fmt"
 	"time"
+
+	"github.com/codecrafters-io/redis-starter-go/store"
 )
 
 func Get(args []string) string {
@@ -12,22 +14,22 @@ func Get(args []string) string {
 
 	key := args[0]
 
-	mu.Lock()
-	defer mu.Unlock()
+	store.Mu.Lock()
+	defer store.Mu.Unlock()
 
-	val, exists := keyStore[key]
-	if val.dataType == "list" {
+	val, exists := store.KeyStore[key]
+	if val.DataType == "list" {
 		return "-ERR wrong data type requested"
 	}
 	if !exists {
 		return "$-1\r\n"
 	}
 
-	if val.expiresAt != nil && !time.Now().Before(*val.expiresAt) {
-		delete(keyStore, key)
-		delete(expKeys, key)
+	if val.ExpiresAt != nil && !time.Now().Before(*val.ExpiresAt) {
+		delete(store.KeyStore, key)
+		delete(store.ExpKeys, key)
 		return "$-1\r\n"
 	}
 
-	return fmt.Sprintf("$%d\r\n%s\r\n", len(val.value), val.value)
+	return fmt.Sprintf("$%d\r\n%s\r\n", len(val.Value), val.Value)
 }
