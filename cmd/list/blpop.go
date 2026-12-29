@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/codecrafters-io/redis-starter-go/store"
 )
@@ -14,9 +15,9 @@ func BLPop(args []string) string {
 	}
 
 	listKey := args[0]
-	_, err := strconv.Atoi(args[1]) // TODO this is timeout
+	timeout, err := strconv.ParseFloat(args[1], 64)
 	if err != nil {
-		return "-ERR BLPOP requires a valid integer as timeout argument.\r\n"
+		return "-ERR BLPOP requires a valid float64 as timeout argument.\r\n"
 	}
 
 	store.Mu.Lock()
@@ -39,8 +40,36 @@ func BLPop(args []string) string {
 		store.Waiters[listKey] = append(store.Waiters[listKey], waiter)
 
 		store.Mu.Unlock()
-		poppedItem = <-ch //block until some value is recieved
-		// TODO implement timeout
+
+		if timeout == 0 {
+			poppedItem = <-ch
+		} else {
+			select {
+			case poppedItem = <-ch:
+
+			case <-time.After(time.Duration(timeout * float64(time.Second))):
+				// Timeout reached
+				store.Mu.Lock()
+
+				waiters := store.Waiters[listKey]
+				for i, waiter := range waiters {
+					if waiter.Ch == ch {
+						waiters = append(waiters[:i], waiters[i+1:]...)
+						break
+					}
+				}
+
+				if len(waiters) == 0 {
+					delete(store.Waiters, listKey)
+				} else {
+					store.Waiters[listKey] = waiters
+				}
+
+				store.Mu.Unlock()
+
+				return "*-1\r\n"
+			}
+		}
 	} else {
 		poppedItem = entry.List[0]
 		entry.List = entry.List[1:]
