@@ -53,6 +53,8 @@ func handleConnection(conn net.Conn) {
 			resp = list.LLen(args)
 		case "lpop":
 			resp = list.LPop(args)
+		case "blpop":
+			resp = list.BLPop(args)
 		default:
 			resp = "-ERR unknown command\r\n"
 		}
