@@ -36,6 +36,8 @@ func handleConnection(conn net.Conn) {
 			resp = "+PONG\r\n"
 		case "echo":
 			resp = cmd.Echo(args)
+		case "type":
+			resp = cmd.TypeCmd(args)
 		case "set":
 			resp, err = cmd.Set(args)
 			if err != nil {
